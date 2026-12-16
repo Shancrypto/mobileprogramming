@@ -24,7 +24,7 @@
                     <h1 class="text-lg font-bold text-slate-900 tracking-tight">Student Database Portal</h1>
                     <p class="text-xs text-slate-500 font-medium flex items-center space-x-1">
                         <span class="h-2 w-2 rounded-full bg-emerald-500 inline-block animate-pulse"></span>
-                        <span>SQLite Table (`students`) Live Server Inspector</span>
+                        <span>Auto-Live Sync Active (Every 3s)</span>
                     </p>
                 </div>
             </div>
@@ -47,9 +47,9 @@
         <!-- Registration Form View -->
         <div id="formView" class="max-w-xl mx-auto bg-white border border-slate-200/80 p-8 sm:p-10 rounded-3xl shadow-xl shadow-slate-200/50">
             <div class="mb-8">
-                <span class="inline-block bg-emerald-50 text-emerald-700 text-xs font-bold px-3 py-1 rounded-full border border-emerald-200 mb-3">Live SQLite Sync</span>
+                <span class="inline-block bg-emerald-50 text-emerald-700 text-xs font-bold px-3 py-1 rounded-full border border-emerald-200 mb-3">Instant Auto Display</span>
                 <h2 class="text-2xl font-extrabold text-slate-900">Register Student</h2>
-                <p class="text-slate-500 text-sm mt-1">Saves directly into the live server database (`StudentDatabase.db` schema).</p>
+                <p class="text-slate-500 text-sm mt-1">Saves directly into the live server database and automatically updates the table.</p>
             </div>
 
             <form id="registrationForm" onsubmit="handleRegister(event)" class="space-y-6">
@@ -238,7 +238,14 @@ CREATE TABLE students (
                 await fetchServerStudents();
             } catch (err) {
                 console.warn('Fallback local save:', err);
-                cachedStudents.push(student);
+                cachedStudents.push({
+                    id: cachedStudents.length + 1,
+                    full_name: student.name,
+                    reg_number: student.regNumber,
+                    email: student.email,
+                    phone: student.phone,
+                    gender: student.gender
+                });
                 localStorage.setItem('students', JSON.stringify(cachedStudents));
                 updateCount();
                 renderTable();
@@ -253,7 +260,9 @@ CREATE TABLE students (
             document.getElementById('studentCount').innerText = cachedStudents.length;
         }
 
+        // Auto-fetch on load and poll every 3 seconds for real-time live display
         fetchServerStudents();
+        setInterval(fetchServerStudents, 3000);
 
         async function handleRegister(event) {
             event.preventDefault();
@@ -272,7 +281,7 @@ CREATE TABLE students (
             }
 
             if (checkDuplicate(regNumber, email)) {
-                showModal("Duplicate Error (SQLite UNIQUE Constraint)", "Error: UNIQUE constraint failed: students.email OR students.reg_number already exists.");
+                showModal("Duplicate Error (SQLite UNIQUE Constraint)", "Error: UNIQUE constraint failed: students.email OR students.reg_number already exists.", false);
                 return;
             }
 
@@ -284,19 +293,24 @@ VALUES ('${name}', '${email}', '${regNumber}', '${phone}', '${gender}');
 
 Result: Row inserted successfully into live server database!`;
 
-            showModal("SQLite Record Inserted", details);
+            showModal("SQLite Record Inserted", details, true);
             document.getElementById('registrationForm').reset();
         }
 
-        function showModal(title, message) {
+        let autoSwitchToTab = false;
+        function showModal(title, message, shouldSwitchTab = false) {
+            autoSwitchToTab = shouldSwitchTab;
             document.getElementById('modalTitle').innerText = title;
             document.getElementById('modalMessage').innerText = message;
             document.getElementById('successModal').classList.remove('hidden');
         }
 
         function closeModal() {
-            document.getElementById('closeModal');
             document.getElementById('successModal').classList.add('hidden');
+            if (autoSwitchToTab) {
+                showTab('database');
+                autoSwitchToTab = false;
+            }
         }
 
         function showTab(tab) {
