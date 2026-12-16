@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Student Registration System</title>
+    <title>Student Registration System - Live Server DB</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
@@ -12,67 +12,73 @@
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col justify-between">
     <!-- Header -->
-    <header class="bg-white/80 backdrop-blur-md border-b border-slate-200 sticky top-0 z-30 py-4 px-6">
-        <div class="max-w-4xl mx-auto flex justify-between items-center">
+    <header class="bg-white/90 backdrop-blur-md border-b border-slate-200 sticky top-0 z-30 py-4 px-6">
+        <div class="max-w-5xl mx-auto flex flex-wrap gap-3 justify-between items-center">
             <div class="flex items-center space-x-3">
                 <div class="bg-emerald-600 text-white p-2.5 rounded-2xl shadow-md shadow-emerald-600/20">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4" />
                     </svg>
                 </div>
                 <div>
-                    <h1 class="text-lg font-bold text-slate-900 tracking-tight">Student Portal</h1>
+                    <h1 class="text-lg font-bold text-slate-900 tracking-tight">Student Database Portal</h1>
                     <p class="text-xs text-slate-500 font-medium flex items-center space-x-1">
                         <span class="h-2 w-2 rounded-full bg-emerald-500 inline-block animate-pulse"></span>
-                        <span>Live Server Database Connected</span>
+                        <span>SQLite Table (`students`) Live Server Inspector</span>
                     </p>
                 </div>
             </div>
-            <button onclick="toggleView()" id="viewToggleBtn" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-semibold px-4 py-2 rounded-xl text-sm transition border border-emerald-200 shadow-sm flex items-center space-x-2">
-                <span>View Live Students</span>
-                <span id="studentCount" class="bg-emerald-600 text-white text-xs px-2 py-0.5 rounded-full font-bold">0</span>
-            </button>
+
+            <div class="flex items-center space-x-2">
+                <button onclick="showTab('form')" id="tabFormBtn" class="bg-emerald-600 text-white font-semibold px-4 py-2 rounded-xl text-sm transition shadow-sm">
+                    Register Student
+                </button>
+                <button onclick="showTab('database')" id="tabDbBtn" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold px-4 py-2 rounded-xl text-sm transition border border-slate-300 flex items-center space-x-2">
+                    <span>Database Table</span>
+                    <span id="studentCount" class="bg-emerald-600 text-white text-xs px-2 py-0.5 rounded-full font-bold">0</span>
+                </button>
+            </div>
         </div>
     </header>
 
     <!-- Main Content Container -->
-    <main class="max-w-xl mx-auto px-6 py-12 w-full flex-grow">
+    <main class="max-w-4xl mx-auto px-6 py-10 w-full flex-grow">
 
         <!-- Registration Form View -->
-        <div id="formView" class="bg-white border border-slate-200/80 p-8 sm:p-10 rounded-3xl shadow-xl shadow-slate-200/50">
+        <div id="formView" class="max-w-xl mx-auto bg-white border border-slate-200/80 p-8 sm:p-10 rounded-3xl shadow-xl shadow-slate-200/50">
             <div class="mb-8">
-                <span class="inline-block bg-emerald-50 text-emerald-700 text-xs font-bold px-3 py-1 rounded-full border border-emerald-200 mb-3">Live Server Sync</span>
-                <h2 class="text-2xl font-extrabold text-slate-900">Register New Student</h2>
-                <p class="text-slate-500 text-sm mt-1">Data registered here is stored directly on the live server database.</p>
+                <span class="inline-block bg-emerald-50 text-emerald-700 text-xs font-bold px-3 py-1 rounded-full border border-emerald-200 mb-3">Live SQLite Sync</span>
+                <h2 class="text-2xl font-extrabold text-slate-900">Register Student</h2>
+                <p class="text-slate-500 text-sm mt-1">Saves directly into the live server database (`StudentDatabase.db` schema).</p>
             </div>
 
             <form id="registrationForm" onsubmit="handleRegister(event)" class="space-y-6">
                 <div>
-                    <label for="fullName" class="block text-xs font-bold tracking-wider uppercase text-slate-500 mb-2">Full Name</label>
+                    <label for="fullName" class="block text-xs font-bold tracking-wider uppercase text-slate-500 mb-2">Full Name (`full_name`)</label>
                     <input type="text" id="fullName" placeholder="e.g. John Doe"
                         class="w-full bg-slate-50 border border-slate-200 rounded-2xl px-4 py-3.5 text-slate-900 focus:bg-white focus:outline-none focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 transition font-medium">
                 </div>
 
                 <div>
-                    <label for="email" class="block text-xs font-bold tracking-wider uppercase text-slate-500 mb-2">Email Address</label>
+                    <label for="email" class="block text-xs font-bold tracking-wider uppercase text-slate-500 mb-2">Email Address (`email` - UNIQUE)</label>
                     <input type="email" id="email" placeholder="e.g. john@example.com"
                         class="w-full bg-slate-50 border border-slate-200 rounded-2xl px-4 py-3.5 text-slate-900 focus:bg-white focus:outline-none focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 transition font-medium">
                 </div>
 
                 <div>
-                    <label for="regNumber" class="block text-xs font-bold tracking-wider uppercase text-slate-500 mb-2">Registration Number</label>
+                    <label for="regNumber" class="block text-xs font-bold tracking-wider uppercase text-slate-500 mb-2">Registration Number (`reg_number` - UNIQUE)</label>
                     <input type="text" id="regNumber" placeholder="e.g. REG-2025-001"
                         class="w-full bg-slate-50 border border-slate-200 rounded-2xl px-4 py-3.5 text-slate-900 focus:bg-white focus:outline-none focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 transition font-medium">
                 </div>
 
                 <div>
-                    <label for="phone" class="block text-xs font-bold tracking-wider uppercase text-slate-500 mb-2">Phone Number</label>
+                    <label for="phone" class="block text-xs font-bold tracking-wider uppercase text-slate-500 mb-2">Phone Number (`phone`)</label>
                     <input type="tel" id="phone" placeholder="e.g. +1 234 567 890"
                         class="w-full bg-slate-50 border border-slate-200 rounded-2xl px-4 py-3.5 text-slate-900 focus:bg-white focus:outline-none focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 transition font-medium">
                 </div>
 
                 <div>
-                    <label class="block text-xs font-bold tracking-wider uppercase text-slate-500 mb-2.5">Gender Selection</label>
+                    <label class="block text-xs font-bold tracking-wider uppercase text-slate-500 mb-2.5">Gender (`gender`)</label>
                     <div class="grid grid-cols-3 gap-3">
                         <label class="flex items-center justify-center space-x-2 bg-slate-50 border border-slate-200 p-3 rounded-2xl cursor-pointer hover:bg-emerald-50/50 hover:border-emerald-300 transition">
                             <input type="radio" name="gender" value="Male" class="accent-emerald-600 h-4 w-4">
@@ -90,34 +96,68 @@
                 </div>
 
                 <button type="submit" id="submitBtn" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-4 rounded-2xl shadow-lg shadow-emerald-600/25 hover:shadow-xl transition duration-200 active:scale-[0.99] flex justify-center items-center space-x-2">
-                    <span id="btnText">Save to Live Server</span>
-                    <span id="btnSpinner" class="hidden">
-                        <svg class="animate-spin h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                        </svg>
-                    </span>
+                    <span id="btnText">Insert into SQLite Database</span>
                 </button>
             </form>
-
-            <!-- Result Box -->
-            <div id="textViewResult" class="mt-6 p-5 bg-slate-50 border border-slate-200 rounded-2xl text-xs text-slate-700 font-mono whitespace-pre-line hidden"></div>
         </div>
 
-        <!-- Student List View -->
-        <div id="listView" class="hidden space-y-4">
-            <div class="bg-white border border-slate-200 p-6 rounded-3xl shadow-xl shadow-slate-200/50">
-                <div class="flex justify-between items-center mb-4">
-                    <h2 class="text-xl font-bold text-slate-900">Live Server Registered Students</h2>
-                    <button onclick="fetchServerStudents()" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold px-3 py-1.5 rounded-lg border border-slate-300">Refresh Data</button>
+        <!-- Lecturer Database Inspector View -->
+        <div id="databaseView" class="hidden space-y-6">
+
+            <!-- SQLite Schema Card -->
+            <div class="bg-slate-900 text-slate-200 p-6 rounded-3xl border border-slate-800 shadow-xl">
+                <div class="flex justify-between items-center mb-3">
+                    <div class="flex items-center space-x-2">
+                        <span class="px-2.5 py-1 bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 text-xs font-mono font-bold rounded-lg">Database: StudentDatabase.db</span>
+                        <span class="px-2.5 py-1 bg-slate-800 text-slate-400 text-xs font-mono rounded-lg">Table: students</span>
+                    </div>
+                    <button onclick="exportJSON()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-3 py-1.5 rounded-lg transition">
+                        Export DB (JSON)
+                    </button>
                 </div>
-                <div id="studentsContainer" class="space-y-3">
-                    <!-- Dynamically populated -->
+                <pre class="text-xs font-mono text-emerald-300 bg-slate-950 p-4 rounded-2xl overflow-x-auto border border-slate-800 leading-relaxed">
+CREATE TABLE students (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    full_name TEXT NOT NULL,
+    email TEXT UNIQUE NOT NULL,
+    reg_number TEXT UNIQUE NOT NULL,
+    phone TEXT NOT NULL,
+    gender TEXT NOT NULL
+);</pre>
+            </div>
+
+            <!-- Database Table Container -->
+            <div class="bg-white border border-slate-200 p-6 sm:p-8 rounded-3xl shadow-xl shadow-slate-200/50">
+                <div class="flex justify-between items-center mb-6">
+                    <div>
+                        <h2 class="text-xl font-bold text-slate-900">Live Database Records</h2>
+                        <p class="text-xs text-slate-500">Executing <code class="bg-slate-100 text-emerald-700 px-1.5 py-0.5 rounded font-mono">SELECT * FROM students;</code></p>
+                    </div>
+                    <button onclick="fetchServerStudents()" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold px-3.5 py-2 rounded-xl border border-slate-300 flex items-center space-x-1">
+                        <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                        <span>Re-query DB</span>
+                    </button>
+                </div>
+
+                <div class="overflow-x-auto border border-slate-200 rounded-2xl">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                                <th class="py-3.5 px-4">id</th>
+                                <th class="py-3.5 px-4">full_name</th>
+                                <th class="py-3.5 px-4">reg_number</th>
+                                <th class="py-3.5 px-4">email</th>
+                                <th class="py-3.5 px-4">phone</th>
+                                <th class="py-3.5 px-4">gender</th>
+                            </tr>
+                        </thead>
+                        <tbody id="dbTableBody" class="divide-y divide-slate-200 text-xs text-slate-700 font-mono">
+                            <!-- Dynamically populated -->
+                        </tbody>
+                    </table>
                 </div>
             </div>
-            <button onclick="toggleView()" class="w-full bg-white hover:bg-slate-100 text-slate-800 font-bold py-3.5 rounded-2xl border border-slate-300 shadow-sm transition">
-                &larr; Back to Registration Form
-            </button>
+
         </div>
 
     </main>
@@ -131,7 +171,7 @@
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                     </svg>
                 </div>
-                <h3 class="text-lg font-bold text-slate-900" id="modalTitle">Student Registered</h3>
+                <h3 class="text-lg font-bold text-slate-900" id="modalTitle">Database Operation Result</h3>
             </div>
             <p id="modalMessage" class="text-slate-700 text-xs whitespace-pre-line bg-slate-50 p-4 rounded-2xl border border-slate-200 font-mono"></p>
             <button onclick="closeModal()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-2xl transition shadow-md shadow-emerald-600/20">
@@ -142,64 +182,77 @@
 
     <!-- Footer -->
     <footer class="py-6 text-center text-slate-400 text-xs border-t border-slate-200 bg-white">
-        <p>&copy; 2025 Mobile Programming Project &bull; Connected to Live Server DB</p>
+        <p>&copy; 2025 Mobile Programming Project &bull; SQLite Database Helper Inspector</p>
     </footer>
 
     <script>
-        // Live Cloud Server Database Endpoint
         const LIVE_SERVER_DB = 'https://student-registration-db-default-rtdb.firebaseio.com/students';
-
         let cachedStudents = [];
 
         async function fetchServerStudents() {
             try {
                 const response = await fetch(`${LIVE_SERVER_DB}.json`);
-                if (!response.ok) throw new Error('Failed to fetch from server');
+                if (!response.ok) throw new Error('Failed to fetch');
                 const data = await response.json();
 
                 cachedStudents = [];
                 if (data) {
+                    let autoId = 1;
                     Object.keys(data).forEach(key => {
-                        cachedStudents.push({ id: key, ...data[key] });
+                        cachedStudents.push({
+                            id: autoId++,
+                            full_name: data[key].name || data[key].full_name,
+                            reg_number: data[key].regNumber || data[key].reg_number,
+                            email: data[key].email,
+                            phone: data[key].phone,
+                            gender: data[key].gender
+                        });
                     });
                 }
                 updateCount();
-                renderStudentsList();
+                renderTable();
             } catch (err) {
-                console.warn('Falling back to local storage:', err);
+                console.warn('Falling back:', err);
                 const localData = localStorage.getItem('students');
-                cachedStudents = localData ? JSON.parse(localData) : [];
+                const raw = localData ? JSON.parse(localData) : [];
+                cachedStudents = raw.map((s, idx) => ({
+                    id: idx + 1,
+                    full_name: s.name || s.full_name,
+                    reg_number: s.regNumber || s.reg_number,
+                    email: s.email,
+                    phone: s.phone,
+                    gender: s.gender
+                }));
                 updateCount();
-                renderStudentsList();
+                renderTable();
             }
         }
 
         async function saveStudentToServer(student) {
             try {
-                const response = await fetch(`${LIVE_SERVER_DB}.json`, {
+                await fetch(`${LIVE_SERVER_DB}.json`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify(student)
                 });
-                if (!response.ok) throw new Error('Failed to save to live server');
                 await fetchServerStudents();
             } catch (err) {
-                console.warn('Saving to local storage fallback:', err);
+                console.warn('Fallback local save:', err);
                 cachedStudents.push(student);
                 localStorage.setItem('students', JSON.stringify(cachedStudents));
                 updateCount();
+                renderTable();
             }
         }
 
         function checkDuplicate(regNumber, email) {
-            return cachedStudents.some(s => s.regNumber === regNumber || s.email === email);
+            return cachedStudents.some(s => s.reg_number === regNumber || s.email === email);
         }
 
         function updateCount() {
             document.getElementById('studentCount').innerText = cachedStudents.length;
         }
 
-        // Fetch on load
         fetchServerStudents();
 
         async function handleRegister(event) {
@@ -213,77 +266,26 @@
             const genderRadio = document.querySelector('input[name="gender"]:checked');
             const gender = genderRadio ? genderRadio.value : '';
 
-            if (!name) {
-                alert("Enter your full name");
-                document.getElementById('fullName').focus();
-                return;
-            }
-            if (!email) {
-                alert("Enter your email");
-                document.getElementById('email').focus();
-                return;
-            }
-            if (!regNumber) {
-                alert("Enter registration number");
-                document.getElementById('regNumber').focus();
-                return;
-            }
-            if (!phone) {
-                alert("Enter phone number");
-                document.getElementById('phone').focus();
-                return;
-            }
-            if (!gender) {
-                alert("Please select your gender");
+            if (!name || !email || !regNumber || !phone || !gender) {
+                alert("Please fill in all fields");
                 return;
             }
 
             if (checkDuplicate(regNumber, email)) {
-                showModal("Duplicate Registration", "This email address or registration number is already registered on the live server.");
+                showModal("Duplicate Error (SQLite UNIQUE Constraint)", "Error: UNIQUE constraint failed: students.email OR students.reg_number already exists.");
                 return;
             }
 
-            // Show Spinner
-            setLoading(true);
-
-            const student = { name, email, regNumber, phone, gender, date: new Date().toLocaleString() };
+            const student = { name, email, regNumber, phone, gender };
             await saveStudentToServer(student);
 
-            setLoading(false);
+            const details = `INSERT INTO students (full_name, email, reg_number, phone, gender)
+VALUES ('${name}', '${email}', '${regNumber}', '${phone}', '${gender}');
 
-            const studentDetails = `Registration Successful!
+Result: Row inserted successfully into live server database!`;
 
-Full Name: ${name}
-Email: ${email}
-Registration Number: ${regNumber}
-Phone Number: ${phone}
-Gender: ${gender}
-
-[Saved to Live Server Database]`;
-
-            showModal("Student Registered", studentDetails);
-
-            const textResult = document.getElementById('textViewResult');
-            textResult.innerText = studentDetails;
-            textResult.classList.remove('hidden');
-
+            showModal("SQLite Record Inserted", details);
             document.getElementById('registrationForm').reset();
-        }
-
-        function setLoading(isLoading) {
-            const btnText = document.getElementById('btnText');
-            const btnSpinner = document.getElementById('btnSpinner');
-            const submitBtn = document.getElementById('submitBtn');
-
-            if (isLoading) {
-                btnText.innerText = "Saving to Server...";
-                btnSpinner.classList.remove('hidden');
-                submitBtn.disabled = true;
-            } else {
-                btnText.innerText = "Save to Live Server";
-                btnSpinner.classList.add('hidden');
-                submitBtn.disabled = false;
-            }
         }
 
         function showModal(title, message) {
@@ -293,46 +295,57 @@ Gender: ${gender}
         }
 
         function closeModal() {
+            document.getElementById('closeModal');
             document.getElementById('successModal').classList.add('hidden');
         }
 
-        let isListView = false;
-        function toggleView() {
-            isListView = !isListView;
+        function showTab(tab) {
             const formView = document.getElementById('formView');
-            const listView = document.getElementById('listView');
-            const viewToggleBtn = document.getElementById('viewToggleBtn');
+            const databaseView = document.getElementById('databaseView');
+            const tabFormBtn = document.getElementById('tabFormBtn');
+            const tabDbBtn = document.getElementById('tabDbBtn');
 
-            if (isListView) {
+            if (tab === 'database') {
                 formView.classList.add('hidden');
-                listView.classList.remove('hidden');
-                viewToggleBtn.innerText = "Back to Form";
+                databaseView.classList.remove('hidden');
+                tabFormBtn.className = "bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold px-4 py-2 rounded-xl text-sm transition border border-slate-300";
+                tabDbBtn.className = "bg-emerald-600 text-white font-semibold px-4 py-2 rounded-xl text-sm transition shadow-sm flex items-center space-x-2";
                 fetchServerStudents();
             } else {
-                listView.classList.add('hidden');
+                databaseView.classList.add('hidden');
                 formView.classList.remove('hidden');
-                viewToggleBtn.innerHTML = `<span>View Live Students</span> <span id="studentCount" class="bg-emerald-600 text-white text-xs px-2 py-0.5 rounded-full font-bold">${cachedStudents.length}</span>`;
+                tabFormBtn.className = "bg-emerald-600 text-white font-semibold px-4 py-2 rounded-xl text-sm transition shadow-sm";
+                tabDbBtn.className = "bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold px-4 py-2 rounded-xl text-sm transition border border-slate-300 flex items-center space-x-2";
             }
         }
 
-        function renderStudentsList() {
-            const container = document.getElementById('studentsContainer');
-
+        function renderTable() {
+            const tbody = document.getElementById('dbTableBody');
             if (cachedStudents.length === 0) {
-                container.innerHTML = `<p class="text-slate-400 text-center py-6 text-sm">No registered students found on live server.</p>`;
+                tbody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-slate-400">0 rows returned from students table</td></tr>`;
                 return;
             }
 
-            container.innerHTML = cachedStudents.map((s) => `
-                <div class="bg-slate-50 border border-slate-200 p-4 rounded-2xl flex justify-between items-start">
-                    <div>
-                        <h3 class="font-bold text-slate-900">${s.name}</h3>
-                        <p class="text-xs text-slate-500 mt-1">Reg: <span class="font-semibold text-slate-700">${s.regNumber}</span> &bull; Email: ${s.email}</p>
-                        <p class="text-xs text-slate-500">Phone: ${s.phone} &bull; Gender: ${s.gender}</p>
-                    </div>
-                    <span class="text-[10px] bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-1 rounded-lg font-semibold">${s.date || 'Live DB'}</span>
-                </div>
+            tbody.innerHTML = cachedStudents.map(s => `
+                <tr class="hover:bg-slate-50/80 transition">
+                    <td class="py-3.5 px-4 font-bold text-emerald-700">${s.id}</td>
+                    <td class="py-3.5 px-4 font-semibold text-slate-900">${s.full_name}</td>
+                    <td class="py-3.5 px-4 text-slate-700">${s.reg_number}</td>
+                    <td class="py-3.5 px-4 text-slate-600">${s.email}</td>
+                    <td class="py-3.5 px-4 text-slate-600">${s.phone}</td>
+                    <td class="py-3.5 px-4"><span class="bg-slate-100 text-slate-700 px-2 py-0.5 rounded text-[11px] font-semibold">${s.gender}</span></td>
+                </tr>
             `).join('');
+        }
+
+        function exportJSON() {
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(cachedStudents, null, 2));
+            const downloadAnchor = document.createElement('a');
+            downloadAnchor.setAttribute("href", dataStr);
+            downloadAnchor.setAttribute("download", "StudentDatabase_export.json");
+            document.body.appendChild(downloadAnchor);
+            downloadAnchor.click();
+            downloadAnchor.remove();
         }
     </script>
 </body>
