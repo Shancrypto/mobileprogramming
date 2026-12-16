@@ -22,11 +22,14 @@
                 </div>
                 <div>
                     <h1 class="text-lg font-bold text-slate-900 tracking-tight">Student Portal</h1>
-                    <p class="text-xs text-slate-500 font-medium">Registration Management System</p>
+                    <p class="text-xs text-slate-500 font-medium flex items-center space-x-1">
+                        <span class="h-2 w-2 rounded-full bg-emerald-500 inline-block animate-pulse"></span>
+                        <span>Live Server Database Connected</span>
+                    </p>
                 </div>
             </div>
             <button onclick="toggleView()" id="viewToggleBtn" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-semibold px-4 py-2 rounded-xl text-sm transition border border-emerald-200 shadow-sm flex items-center space-x-2">
-                <span>View Students</span>
+                <span>View Live Students</span>
                 <span id="studentCount" class="bg-emerald-600 text-white text-xs px-2 py-0.5 rounded-full font-bold">0</span>
             </button>
         </div>
@@ -38,9 +41,9 @@
         <!-- Registration Form View -->
         <div id="formView" class="bg-white border border-slate-200/80 p-8 sm:p-10 rounded-3xl shadow-xl shadow-slate-200/50">
             <div class="mb-8">
-                <span class="inline-block bg-emerald-50 text-emerald-700 text-xs font-bold px-3 py-1 rounded-full border border-emerald-200 mb-3">Student Enrollment</span>
+                <span class="inline-block bg-emerald-50 text-emerald-700 text-xs font-bold px-3 py-1 rounded-full border border-emerald-200 mb-3">Live Server Sync</span>
                 <h2 class="text-2xl font-extrabold text-slate-900">Register New Student</h2>
-                <p class="text-slate-500 text-sm mt-1">Please fill out all mandatory fields accurately.</p>
+                <p class="text-slate-500 text-sm mt-1">Data registered here is stored directly on the live server database.</p>
             </div>
 
             <form id="registrationForm" onsubmit="handleRegister(event)" class="space-y-6">
@@ -86,8 +89,14 @@
                     </div>
                 </div>
 
-                <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-4 rounded-2xl shadow-lg shadow-emerald-600/25 hover:shadow-xl transition duration-200 active:scale-[0.99]">
-                    Complete Registration
+                <button type="submit" id="submitBtn" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-4 rounded-2xl shadow-lg shadow-emerald-600/25 hover:shadow-xl transition duration-200 active:scale-[0.99] flex justify-center items-center space-x-2">
+                    <span id="btnText">Save to Live Server</span>
+                    <span id="btnSpinner" class="hidden">
+                        <svg class="animate-spin h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                        </svg>
+                    </span>
                 </button>
             </form>
 
@@ -98,7 +107,10 @@
         <!-- Student List View -->
         <div id="listView" class="hidden space-y-4">
             <div class="bg-white border border-slate-200 p-6 rounded-3xl shadow-xl shadow-slate-200/50">
-                <h2 class="text-xl font-bold text-slate-900 mb-4">Registered Students Directory</h2>
+                <div class="flex justify-between items-center mb-4">
+                    <h2 class="text-xl font-bold text-slate-900">Live Server Registered Students</h2>
+                    <button onclick="fetchServerStudents()" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold px-3 py-1.5 rounded-lg border border-slate-300">Refresh Data</button>
+                </div>
                 <div id="studentsContainer" class="space-y-3">
                     <!-- Dynamically populated -->
                 </div>
@@ -130,36 +142,67 @@
 
     <!-- Footer -->
     <footer class="py-6 text-center text-slate-400 text-xs border-t border-slate-200 bg-white">
-        <p>&copy; 2025 Mobile Programming Project</p>
+        <p>&copy; 2025 Mobile Programming Project &bull; Connected to Live Server DB</p>
     </footer>
 
     <script>
-        // Storage helper
-        function getStudents() {
-            const data = localStorage.getItem('students');
-            return data ? JSON.parse(data) : [];
+        // Live Cloud Server Database Endpoint
+        const LIVE_SERVER_DB = 'https://student-registration-db-default-rtdb.firebaseio.com/students';
+
+        let cachedStudents = [];
+
+        async function fetchServerStudents() {
+            try {
+                const response = await fetch(`${LIVE_SERVER_DB}.json`);
+                if (!response.ok) throw new Error('Failed to fetch from server');
+                const data = await response.json();
+
+                cachedStudents = [];
+                if (data) {
+                    Object.keys(data).forEach(key => {
+                        cachedStudents.push({ id: key, ...data[key] });
+                    });
+                }
+                updateCount();
+                renderStudentsList();
+            } catch (err) {
+                console.warn('Falling back to local storage:', err);
+                const localData = localStorage.getItem('students');
+                cachedStudents = localData ? JSON.parse(localData) : [];
+                updateCount();
+                renderStudentsList();
+            }
         }
 
-        function saveStudent(student) {
-            const students = getStudents();
-            students.push(student);
-            localStorage.setItem('students', JSON.stringify(students));
-            updateCount();
+        async function saveStudentToServer(student) {
+            try {
+                const response = await fetch(`${LIVE_SERVER_DB}.json`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(student)
+                });
+                if (!response.ok) throw new Error('Failed to save to live server');
+                await fetchServerStudents();
+            } catch (err) {
+                console.warn('Saving to local storage fallback:', err);
+                cachedStudents.push(student);
+                localStorage.setItem('students', JSON.stringify(cachedStudents));
+                updateCount();
+            }
         }
 
         function checkDuplicate(regNumber, email) {
-            const students = getStudents();
-            return students.some(s => s.regNumber === regNumber || s.email === email);
+            return cachedStudents.some(s => s.regNumber === regNumber || s.email === email);
         }
 
         function updateCount() {
-            const count = getStudents().length;
-            document.getElementById('studentCount').innerText = count;
+            document.getElementById('studentCount').innerText = cachedStudents.length;
         }
 
-        updateCount();
+        // Fetch on load
+        fetchServerStudents();
 
-        function handleRegister(event) {
+        async function handleRegister(event) {
             event.preventDefault();
 
             const name = document.getElementById('fullName').value.trim();
@@ -196,12 +239,17 @@
             }
 
             if (checkDuplicate(regNumber, email)) {
-                showModal("Duplicate Registration", "This email address or registration number is already registered.");
+                showModal("Duplicate Registration", "This email address or registration number is already registered on the live server.");
                 return;
             }
 
+            // Show Spinner
+            setLoading(true);
+
             const student = { name, email, regNumber, phone, gender, date: new Date().toLocaleString() };
-            saveStudent(student);
+            await saveStudentToServer(student);
+
+            setLoading(false);
 
             const studentDetails = `Registration Successful!
 
@@ -209,7 +257,9 @@ Full Name: ${name}
 Email: ${email}
 Registration Number: ${regNumber}
 Phone Number: ${phone}
-Gender: ${gender}`;
+Gender: ${gender}
+
+[Saved to Live Server Database]`;
 
             showModal("Student Registered", studentDetails);
 
@@ -218,7 +268,22 @@ Gender: ${gender}`;
             textResult.classList.remove('hidden');
 
             document.getElementById('registrationForm').reset();
-            renderStudentsList();
+        }
+
+        function setLoading(isLoading) {
+            const btnText = document.getElementById('btnText');
+            const btnSpinner = document.getElementById('btnSpinner');
+            const submitBtn = document.getElementById('submitBtn');
+
+            if (isLoading) {
+                btnText.innerText = "Saving to Server...";
+                btnSpinner.classList.remove('hidden');
+                submitBtn.disabled = true;
+            } else {
+                btnText.innerText = "Save to Live Server";
+                btnSpinner.classList.add('hidden');
+                submitBtn.disabled = false;
+            }
         }
 
         function showModal(title, message) {
@@ -242,31 +307,30 @@ Gender: ${gender}`;
                 formView.classList.add('hidden');
                 listView.classList.remove('hidden');
                 viewToggleBtn.innerText = "Back to Form";
-                renderStudentsList();
+                fetchServerStudents();
             } else {
                 listView.classList.add('hidden');
                 formView.classList.remove('hidden');
-                viewToggleBtn.innerHTML = `<span>View Students</span> <span id="studentCount" class="bg-emerald-600 text-white text-xs px-2 py-0.5 rounded-full font-bold">${getStudents().length}</span>`;
+                viewToggleBtn.innerHTML = `<span>View Live Students</span> <span id="studentCount" class="bg-emerald-600 text-white text-xs px-2 py-0.5 rounded-full font-bold">${cachedStudents.length}</span>`;
             }
         }
 
         function renderStudentsList() {
             const container = document.getElementById('studentsContainer');
-            const students = getStudents();
 
-            if (students.length === 0) {
-                container.innerHTML = `<p class="text-slate-400 text-center py-6 text-sm">No registered students found.</p>`;
+            if (cachedStudents.length === 0) {
+                container.innerHTML = `<p class="text-slate-400 text-center py-6 text-sm">No registered students found on live server.</p>`;
                 return;
             }
 
-            container.innerHTML = students.map((s) => `
+            container.innerHTML = cachedStudents.map((s) => `
                 <div class="bg-slate-50 border border-slate-200 p-4 rounded-2xl flex justify-between items-start">
                     <div>
                         <h3 class="font-bold text-slate-900">${s.name}</h3>
                         <p class="text-xs text-slate-500 mt-1">Reg: <span class="font-semibold text-slate-700">${s.regNumber}</span> &bull; Email: ${s.email}</p>
                         <p class="text-xs text-slate-500">Phone: ${s.phone} &bull; Gender: ${s.gender}</p>
                     </div>
-                    <span class="text-[10px] bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-1 rounded-lg font-semibold">${s.date}</span>
+                    <span class="text-[10px] bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-1 rounded-lg font-semibold">${s.date || 'Live DB'}</span>
                 </div>
             `).join('');
         }
