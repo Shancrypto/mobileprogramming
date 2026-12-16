@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Main Colours -->
+    <color name="primary_blue">#00BFFF</color>
+
+    <color name="background_blue">#FFF0F5</color>
+
+    <color name="dark_red">#FF1493</color>
+
+    <color name="dark_purple">#8000FF</color>
+
+    <color name="hot_pink">#FF0080</color>
+
+    <color name="teal">#00E5FF</color>
+
+    <color name="orange">#FF6D00</color>
+
+    <color name="white">#FFFFFF</color>
+
+    <color name="text_dark">#240046</color>
+
+    <color name="text_grey">#6A1B9A</color>
+
+</resources>
