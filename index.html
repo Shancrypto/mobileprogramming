@@ -3,70 +3,264 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Student Registration - Android App</title>
+    <title>Student Registration System</title>
     <script src="https://cdn.tailwindcss.com"></script>
 </head>
-<body class="bg-slate-900 text-slate-100 min-h-screen flex flex-col justify-between">
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col justify-between">
     <!-- Header -->
-    <header class="py-6 px-8 border-b border-slate-800 flex justify-between items-center max-w-6xl mx-auto w-full">
+    <header class="py-5 px-6 border-b border-slate-800 flex justify-between items-center max-w-4xl mx-auto w-full">
         <div class="flex items-center space-x-3">
             <div class="bg-indigo-600 text-white font-bold p-2.5 rounded-xl shadow-lg">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
                 </svg>
             </div>
-            <span class="text-xl font-bold tracking-tight">StudentReg App</span>
+            <div>
+                <h1 class="text-lg font-bold tracking-tight">Student Registration</h1>
+                <p class="text-xs text-slate-400">Web App Version (Kotlin/SQLite ported)</p>
+            </div>
         </div>
-        <a href="https://github.com/Shancrypto/mobileprogramming" target="_blank" class="bg-slate-800 hover:bg-slate-700 text-slate-200 px-4 py-2 rounded-lg text-sm font-medium transition flex items-center space-x-2 border border-slate-700">
-            <svg class="h-5 w-5 fill-current" viewBox="0 0 24 24"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
-            <span>GitHub Repository</span>
-        </a>
+        <button onclick="toggleView()" id="viewToggleBtn" class="bg-slate-800 hover:bg-slate-700 text-slate-200 px-4 py-2 rounded-lg text-sm font-medium transition border border-slate-700">
+            View Registered Students (<span id="studentCount">0</span>)
+        </button>
     </header>
 
-    <!-- Hero Section -->
-    <main class="max-w-4xl mx-auto px-6 py-16 text-center">
-        <span class="inline-block bg-indigo-500/10 text-indigo-400 font-semibold px-4 py-1.5 rounded-full text-sm mb-6 border border-indigo-500/20">
-            Android Mobile Application
-        </span>
-        <h1 class="text-4xl md:text-6xl font-extrabold tracking-tight mb-6">
-            Student Registration System
-        </h1>
-        <p class="text-lg md:text-xl text-slate-400 max-w-2xl mx-auto mb-10">
-            A robust, offline-first Android application built with Kotlin and SQLite for managing student records, preventing duplicate registrations, and validating user credentials seamlessly.
-        </p>
+    <!-- Main Content Container -->
+    <main class="max-w-xl mx-auto px-6 py-10 w-full flex-grow">
 
-        <div class="flex flex-col sm:flex-row justify-center items-center gap-4">
-            <a href="https://github.com/Shancrypto/mobileprogramming" target="_blank" class="w-full sm:w-auto bg-indigo-600 hover:bg-indigo-500 text-white font-semibold px-8 py-3.5 rounded-xl shadow-lg transition flex items-center justify-center space-x-2">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-                </svg>
-                <span>Download Source Code</span>
-            </a>
-            <a href="https://github.com/Shancrypto/mobileprogramming" target="_blank" class="w-full sm:w-auto bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold px-8 py-3.5 rounded-xl border border-slate-700 transition">
-                View on GitHub
-            </a>
+        <!-- Registration Form View -->
+        <div id="formView" class="bg-slate-900 border border-slate-800 p-8 rounded-2xl shadow-xl">
+            <h2 class="text-xl font-bold mb-6 text-indigo-400 border-b border-slate-800 pb-3">Register New Student</h2>
+
+            <form id="registrationForm" onsubmit="handleRegister(event)" class="space-y-5">
+                <div>
+                    <label for="fullName" class="block text-sm font-medium text-slate-300 mb-1.5">Full Name</label>
+                    <input type="text" id="fullName" placeholder="Enter your full name"
+                        class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-slate-100 focus:outline-none focus:border-indigo-500 transition">
+                </div>
+
+                <div>
+                    <label for="email" class="block text-sm font-medium text-slate-300 mb-1.5">Email Address</label>
+                    <input type="email" id="email" placeholder="Enter your email"
+                        class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-slate-100 focus:outline-none focus:border-indigo-500 transition">
+                </div>
+
+                <div>
+                    <label for="regNumber" class="block text-sm font-medium text-slate-300 mb-1.5">Registration Number</label>
+                    <input type="text" id="regNumber" placeholder="Enter registration number"
+                        class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-slate-100 focus:outline-none focus:border-indigo-500 transition">
+                </div>
+
+                <div>
+                    <label for="phone" class="block text-sm font-medium text-slate-300 mb-1.5">Phone Number</label>
+                    <input type="tel" id="phone" placeholder="Enter phone number"
+                        class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-slate-100 focus:outline-none focus:border-indigo-500 transition">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-slate-300 mb-2">Gender</label>
+                    <div class="flex space-x-6">
+                        <label class="flex items-center space-x-2 cursor-pointer">
+                            <input type="radio" name="gender" value="Male" class="text-indigo-600 focus:ring-indigo-500 h-4 w-4">
+                            <span class="text-slate-300">Male</span>
+                        </label>
+                        <label class="flex items-center space-x-2 cursor-pointer">
+                            <input type="radio" name="gender" value="Female" class="text-indigo-600 focus:ring-indigo-500 h-4 w-4">
+                            <span class="text-slate-300">Female</span>
+                        </label>
+                        <label class="flex items-center space-x-2 cursor-pointer">
+                            <input type="radio" name="gender" value="Other" class="text-indigo-600 focus:ring-indigo-500 h-4 w-4">
+                            <span class="text-slate-300">Other</span>
+                        </label>
+                    </div>
+                </div>
+
+                <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-semibold py-3.5 rounded-xl shadow-lg transition duration-200">
+                    Register Student
+                </button>
+            </form>
+
+            <!-- Result Box (Matches Android App textResult) -->
+            <div id="textViewResult" class="mt-6 p-4 bg-slate-950 border border-slate-800 rounded-xl text-sm text-slate-300 font-mono whitespace-pre-line hidden"></div>
         </div>
 
-        <!-- Features Grid -->
-        <div class="grid md:grid-cols-3 gap-6 mt-20 text-left">
-            <div class="bg-slate-800/50 p-6 rounded-2xl border border-slate-800">
-                <div class="text-indigo-400 font-bold text-lg mb-2">SQLite Database</div>
-                <p class="text-slate-400 text-sm">Local data persistence ensuring reliable storage of student profiles including names, emails, and phone numbers.</p>
+        <!-- Student List View -->
+        <div id="listView" class="hidden space-y-4">
+            <h2 class="text-xl font-bold text-indigo-400 mb-4">Registered Students</h2>
+            <div id="studentsContainer" class="space-y-3">
+                <!-- Dynamically populated -->
             </div>
-            <div class="bg-slate-800/50 p-6 rounded-2xl border border-slate-800">
-                <div class="text-indigo-400 font-bold text-lg mb-2">Duplicate Prevention</div>
-                <p class="text-slate-400 text-sm">Built-in validation checks to prevent duplicate registrations using unique email and registration numbers.</p>
-            </div>
-            <div class="bg-slate-800/50 p-6 rounded-2xl border border-slate-800">
-                <div class="text-indigo-400 font-bold text-lg mb-2">Material Design UI</div>
-                <p class="text-slate-400 text-sm">Clean, responsive form validation with instant feedback dialogs and confirmation alerts.</p>
-            </div>
+            <button onclick="toggleView()" class="w-full bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold py-3 rounded-xl transition">
+                Back to Registration Form
+            </button>
         </div>
+
     </main>
 
+    <!-- Success Modal -->
+    <div id="successModal" class="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 hidden">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+            <div class="flex items-center space-x-3 text-emerald-400">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                <h3 class="text-lg font-bold text-slate-100" id="modalTitle">Student Registered</h3>
+            </div>
+            <p id="modalMessage" class="text-slate-300 text-sm whitespace-pre-line bg-slate-950 p-4 rounded-xl border border-slate-800 font-mono"></p>
+            <button onclick="closeModal()" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-semibold py-2.5 rounded-xl transition">
+                OK
+            </button>
+        </div>
+    </div>
+
     <!-- Footer -->
-    <footer class="py-8 text-center text-slate-500 text-sm border-t border-slate-800">
-        <p>&copy; 2025 Shancrypto / Mobile Programming Project. Deployed on Vercel.</p>
+    <footer class="py-6 text-center text-slate-500 text-xs border-t border-slate-800">
+        <p>&copy; 2025 Mobile Programming Project &bull; Hosted on Vercel</p>
     </footer>
+
+    <script>
+        // Storage helper (mirrors SQLite DatabaseHelper)
+        function getStudents() {
+            const data = localStorage.getItem('students');
+            return data ? JSON.parse(data) : [];
+        }
+
+        function saveStudent(student) {
+            const students = getStudents();
+            students.push(student);
+            localStorage.setItem('students', JSON.stringify(students));
+            updateCount();
+        }
+
+        function checkDuplicate(regNumber, email) {
+            const students = getStudents();
+            return students.some(s => s.regNumber === regNumber || s.email === email);
+        }
+
+        function updateCount() {
+            const count = getStudents().length;
+            document.getElementById('studentCount').innerText = count;
+        }
+
+        // Initialize count on load
+        updateCount();
+
+        function handleRegister(event) {
+            event.preventDefault();
+
+            const name = document.getElementById('fullName').value.trim();
+            const email = document.getElementById('email').value.trim();
+            const regNumber = document.getElementById('regNumber').value.trim();
+            const phone = document.getElementById('phone').value.trim();
+
+            const genderRadio = document.querySelector('input[name="gender"]:checked');
+            const gender = genderRadio ? genderRadio.value : '';
+
+            // Validations matching MainActivity.kt
+            if (!name) {
+                alert("Enter your full name");
+                document.getElementById('fullName').focus();
+                return;
+            }
+            if (!email) {
+                alert("Enter your email");
+                document.getElementById('email').focus();
+                return;
+            }
+            if (!regNumber) {
+                alert("Enter registration number");
+                document.getElementById('regNumber').focus();
+                return;
+            }
+            if (!phone) {
+                alert("Enter phone number");
+                document.getElementById('phone').focus();
+                return;
+            }
+            if (!gender) {
+                alert("Please select your gender");
+                return;
+            }
+
+            // Check Duplicate
+            if (checkDuplicate(regNumber, email)) {
+                showModal("Duplicate Registration", "This email address or registration number is already registered.");
+                return;
+            }
+
+            // Save Student
+            const student = { name, email, regNumber, phone, gender, date: new Date().toLocaleString() };
+            saveStudent(student);
+
+            const studentDetails = `Registration Successful!
+
+Full Name: ${name}
+Email: ${email}
+Registration Number: ${regNumber}
+Phone Number: ${phone}
+Gender: ${gender}`;
+
+            showModal("Student Registered", studentDetails);
+
+            // Display in textResult box
+            const textResult = document.getElementById('textViewResult');
+            textResult.innerText = studentDetails;
+            textResult.classList.remove('hidden');
+
+            // Clear fields
+            document.getElementById('registrationForm').reset();
+            renderStudentsList();
+        }
+
+        function showModal(title, message) {
+            document.getElementById('modalTitle').innerText = title;
+            document.getElementById('modalMessage').innerText = message;
+            document.getElementById('successModal').classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('successModal').classList.add('hidden');
+        }
+
+        let isListView = false;
+        function toggleView() {
+            isListView = !isListView;
+            const formView = document.getElementById('formView');
+            const listView = document.getElementById('listView');
+            const viewToggleBtn = document.getElementById('viewToggleBtn');
+
+            if (isListView) {
+                formView.classList.add('hidden');
+                listView.classList.remove('hidden');
+                viewToggleBtn.innerText = "Back to Form";
+                renderStudentsList();
+            } else {
+                listView.classList.add('hidden');
+                formView.classList.remove('hidden');
+                viewToggleBtn.innerText = `View Registered Students (${getStudents().length})`;
+            }
+        }
+
+        function renderStudentsList() {
+            const container = document.getElementById('studentsContainer');
+            const students = getStudents();
+
+            if (students.length === 0) {
+                container.innerHTML = `<p class="text-slate-500 text-center py-6">No registered students found.</p>`;
+                return;
+            }
+
+            container.innerHTML = students.map((s, index) => `
+                <div class="bg-slate-900 border border-slate-800 p-4 rounded-xl flex justify-between items-start">
+                    <div>
+                        <h3 class="font-bold text-indigo-400">${s.name}</h3>
+                        <p class="text-xs text-slate-400 mt-1">Reg: ${s.regNumber} &bull; Email: ${s.email}</p>
+                        <p class="text-xs text-slate-400">Phone: ${s.phone} &bull; Gender: ${s.gender}</p>
+                    </div>
+                    <span class="text-xs text-slate-600">${s.date}</span>
+                </div>
+            `).join('');
+        }
+    </script>
 </body>
 </html>
